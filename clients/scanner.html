@@ -88,15 +88,11 @@
 
         #reader {
             width: 100%;
+            min-height: 250px;
             border-radius: 16px;
             overflow: hidden;
             border: 2px solid rgba(255, 255, 255, 0.5);
             background: rgba(0, 0, 0, 0.2);
-        }
-
-        #reader__dashboard_section_csr button, 
-        #reader__dashboard_section_swaplink {
-            display: none !important;
         }
 
         .controls-wrapper {
@@ -261,8 +257,6 @@
     </div>
 
     <script>
-        // CONFIGURATION PRODUCTION : Remplace par le lien réel de ton serveur hébergé
-        // Exemple : "https://api-lipanda.onrender.com" ou "https://mon-domaine.com"
         const API_URL = "https://lipanda-2026.onrender.com"; 
 
         const resultWrapper = document.getElementById('result-wrapper');
@@ -272,60 +266,62 @@
         const btnStart = document.getElementById('btn-start');
         const btnStop = document.getElementById('btn-stop');
 
-        let html5QrcodeScanner = null;
+        let html5QrCode = null;
 
         function startScanner() {
             resultWrapper.style.display = 'none';
 
-            if (!html5QrcodeScanner) {
-                html5QrcodeScanner = new Html5QrcodeScanner("reader", { 
-                    fps: 15, 
-                    qrbox: { width: 250, height: 250 } 
-                }, false);
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
             }
 
-            html5QrcodeScanner.render(onScanSuccess);
+            // Force l'ouverture directe de la caméra arrière (facingMode: environment)
+            const config = { fps: 15, qrbox: { width: 250, height: 250 } };
 
-            btnStart.disabled = true;
-            btnStop.disabled = false;
+            html5QrCode.start(
+                { facingMode: "environment" }, 
+                config, 
+                onScanSuccess
+            ).then(() => {
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+            }).catch(err => {
+                console.error("Erreur de démarrage de la caméra", err);
+                alert("Impossible d'accéder à la caméra. Vérifiez les autorisations de votre navigateur.");
+            });
         }
 
         function stopScanner() {
-            if (html5QrcodeScanner) {
-                html5QrcodeScanner.clear().then(() => {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
                     btnStart.disabled = false;
                     btnStop.disabled = true;
-                }).catch(err => console.error("Erreur lors de l'arrêt du scanner", err));
+                }).catch(err => console.error("Erreur d'arrêt du scanner", err));
             }
         }
 
         function onScanSuccess(decodedText) {
-            html5QrcodeScanner.clear().then(() => {
-                btnStart.disabled = false;
-                btnStop.disabled = true;
+            stopScanner();
 
-                resultWrapper.style.display = 'block';
-                guestDetails.innerHTML = "<div style='text-align:center;'>Vérification en cours...</div>";
-                resultBox.className = "status-box";
+            resultWrapper.style.display = 'block';
+            guestDetails.innerHTML = "<div style='text-align:center;'>Vérification en cours...</div>";
+            resultBox.className = "status-box";
 
-                // Extraction propre du code du ticket si le QR contient un lien complet
-                let ticketCode = decodedText.trim();
-                if (ticketCode.includes('/')) {
-                    ticketCode = ticketCode.split('/').pop();
-                }
+            let ticketCode = decodedText.trim();
+            if (ticketCode.includes('/')) {
+                ticketCode = ticketCode.split('/').pop();
+            }
 
-                // Appel à ton serveur en ligne
-                fetch(`${API_URL}/api/invites/verify/${ticketCode}`)
-                    .then(res => {
-                        if (!res.ok) throw new Error("Erreur réseau");
-                        return res.json();
-                    })
-                    .then(data => renderResult(data))
-                    .catch((err) => {
-                        console.error("Erreur API:", err);
-                        renderResult({ success: false, message: "❌ Impossible de contacter le serveur. Vérifiez votre connexion." });
-                    });
-            });
+            fetch(`${API_URL}/api/invites/verify/${ticketCode}`)
+                .then(res => {
+                    if (!res.ok) throw new Error("Erreur réseau");
+                    return res.json();
+                })
+                .then(data => renderResult(data))
+                .catch((err) => {
+                    console.error("Erreur API:", err);
+                    renderResult({ success: false, message: "❌ Impossible de contacter le serveur. Vérifiez votre connexion." });
+                });
         }
 
         function renderResult(data) {
