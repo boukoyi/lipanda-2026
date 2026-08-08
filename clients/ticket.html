@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Invitation LIPANDA 2026</title>
+
+    <link rel="stylesheet" href="ticket.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="page">
+
+    <div class="ticket" id="ticket">
+
+        <!-- Bande supérieure -->
+        <div class="top-bar"></div>
+
+        <!-- Logo -->
+        <div class="logo">
+
+            
+
+        </div>
+
+        <h1>SOIRÉE LIPANDA</h1>
+
+        <h3>66ᵉ ANNIVERSAIRE DE L'INDÉPENDANCE</h3>
+
+        <div class="separator"></div>
+
+        <!-- Informations -->
+
+        <div class="infos">
+
+            <div class="ligne">
+                <span>Nom</span>
+                <strong id="nom"></strong>
+            </div>
+
+            <div class="ligne">
+                <span>Prénom</span>
+                <strong id="prenom"></strong>
+            </div>
+
+            <div class="ligne">
+                <span>Nationalité</span>
+                <strong id="nationalite"></strong>
+            </div>
+
+            <div class="ligne">
+                <span>Genre</span>
+                <strong id="genre"></strong>
+            </div>
+
+            <div class="ligne">
+                <span>Structure</span>
+                <strong id="etablissement"></strong>
+            </div>
+
+            <div class="ligne">
+                <span>Statut</span>
+                <strong id="statut"></strong>
+            </div>
+
+            <div class="ligne">
+                <span>Téléphone</span>
+                <strong id="telephone"></strong>
+            </div>
+
+            <div class="ligne">
+                <span>Email</span>
+                <strong id="email"></strong>
+            </div>
+
+            <div class="ligne">
+                <span>N° Invitation</span>
+                <strong id="numero"></strong>
+            </div>
+
+        </div>
+
+        <div class="separator"></div>
+
+        <!-- QR Code -->
+
+        <div class="qr-section">
+
+            <div id="qrcode"></div>
+
+            <p>
+
+                Présentez ce QR Code à l'entrée
+
+            </p>
+
+        </div>
+
+        <div class="separator"></div>
+
+        <!-- Informations événement -->
+
+        <div class="event">
+
+            <p>📅 15 Août 2026</p>
+
+            <p>🕣 20H30</p>
+
+            <p>📍 Salle de fête de la marraine</p>
+
+        </div>
+
+        <!-- Bas du ticket -->
+
+        <div class="bottom-bar"></div>
+
+    </div>
+
+    <button id="download">
+
+        Télécharger le Ticket
+
+    </button>
+
+</div>
+
+<!-- QR CODE -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- html2canvas -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<!-- jsPDF -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="ticket.js"></script>
+
+</body>
+
+</html>

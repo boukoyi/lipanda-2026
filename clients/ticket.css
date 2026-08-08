@@ -1,0 +1,71 @@
+/* Centrage global et fond propre pour la page du ticket */
+body {
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #007A3D 0%, #FCD116 50%, #CE1126 100%); /* Couleurs harmonieuses ou ton dégradé habituel */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Structure de la carte du ticket */
+#ticket {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+/* En-tête du ticket */
+#ticket h2, #ticket h3 {
+    text-align: center;
+    color: #333;
+    margin-top: 0;
+}
+
+/* Organisation des informations du ticket */
+.ticket-info {
+    margin: 15px 0;
+    font-size: 15px;
+    color: #444;
+    line-height: 1.6;
+}
+
+.ticket-info p {
+    margin: 8px 0;
+    border-bottom: 1px dashed #eee;
+    padding-bottom: 4px;
+}
+
+/* Zone du QR Code bien centrée */
+#qrcode {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+/* Bouton de téléchargement stylisé */
+#download {
+    background-color: #007A3D;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+#download:hover {
+    background-color: #005a2e;
+}

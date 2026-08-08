@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scanner Lipanda 2026 - Contrôle d'Accès</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        :root {
+            --congo-green: #009543;
+            --congo-yellow: #FCD116;
+            --congo-red: #D21034;
+            --dark-blue: #1A2238;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--congo-green) 0%, var(--congo-green) 35%, var(--congo-yellow) 35%, var(--congo-yellow) 65%, var(--congo-red) 65%, var(--congo-red) 100%);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .bg-banner {
+            position: absolute;
+            top: 25px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+            z-index: 1;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        .scanner-container {
+            width: 90%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            z-index: 2;
+            margin-top: 40px;
+        }
+
+        .scanner-header {
+            background: rgba(26, 34, 56, 0.85);
+            color: var(--white);
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .scanner-header h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .scanner-header p {
+            margin: 5px 0 0;
+            font-size: 13px;
+            color: var(--congo-yellow);
+            font-weight: 600;
+        }
+
+        .reader-wrapper {
+            padding: 20px;
+        }
+
+        #reader {
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        #reader__dashboard_section_csr button, 
+        #reader__dashboard_section_swaplink {
+            display: none !important;
+        }
+
+        .controls-wrapper {
+            display: flex;
+            gap: 12px;
+            padding: 0 20px 20px 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 10px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #00b04f 0%, var(--congo-green) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #f12711 0%, var(--congo-red) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        #result-wrapper {
+            padding: 0 20px 20px;
+            display: none;
+        }
+
+        .status-box {
+            padding: 18px;
+            border-radius: 16px;
+            text-align: left;
+            animation: slideIn 0.3s ease-out;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .status-valid {
+            background: rgba(232, 245, 233, 0.95);
+            border: 2px solid var(--congo-green);
+            color: #1B5E20;
+        }
+        .status-valid h2 { color: var(--congo-green); }
+
+        .status-already {
+            background: rgba(255, 253, 231, 0.95);
+            border: 2px solid var(--congo-yellow);
+            color: #827717;
+        }
+        .status-already h2 { color: #F9A825; }
+
+        .status-invalid {
+            background: rgba(255, 235, 238, 0.95);
+            border: 2px solid var(--congo-red);
+            color: #B71C1C;
+        }
+        .status-invalid h2 { color: var(--congo-red); }
+
+        .status-box h2 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            text-transform: uppercase;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .guest-data {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .data-row {
+            display: flex;
+            margin-bottom: 6px;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            padding-bottom: 4px;
+        }
+
+        .data-row .data-val {
+            font-weight: 700;
+            text-align: right;
+            margin-left: 10px;
+        }
+
+        #reset-scan-btn {
+            display: block;
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background-color: var(--dark-blue);
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-banner">
+        🎉 Bonne fête d'indépendance du Congo 🇨🇬
+    </div>
+
+    <div class="scanner-container">
+        <div class="scanner-header">
+            <h1>Contrôle Lipanda 2026</h1>
+            <p>Accès Événementiel Officiel</p>
+        </div>
+
+        <div class="reader-wrapper">
+            <div id="reader"></div>
+        </div>
+
+        <div class="controls-wrapper">
+            <button id="btn-start" class="btn btn-start" onclick="startScanner()">
+                ▶ Démarrer
+            </button>
+            <button id="btn-stop" class="btn btn-stop" onclick="stopScanner()">
+                ⏹ Arrêter
+            </button>
+        </div>
+
+        <div id="result-wrapper">
+            <div id="result-box" class="status-box">
+                <h2 id="status-title">Résultat</h2>
+                <div id="guest-details" class="guest-data"></div>
+                <button id="reset-scan-btn" onclick="startScanner()">Scanner le Ticket Suivant</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION PRODUCTION : Remplace par le lien réel de ton serveur hébergé
+        // Exemple : "https://api-lipanda.onrender.com" ou "https://mon-domaine.com"
+        const API_URL = "http://192.168.100.169:5000"; 
+
+        const resultWrapper = document.getElementById('result-wrapper');
+        const resultBox = document.getElementById('result-box');
+        const statusTitle = document.getElementById('status-title');
+        const guestDetails = document.getElementById('guest-details');
+        const btnStart = document.getElementById('btn-start');
+        const btnStop = document.getElementById('btn-stop');
+
+        let html5QrcodeScanner = null;
+
+        function startScanner() {
+            resultWrapper.style.display = 'none';
+
+            if (!html5QrcodeScanner) {
+                html5QrcodeScanner = new Html5QrcodeScanner("reader", { 
+                    fps: 15, 
+                    qrbox: { width: 250, height: 250 } 
+                }, false);
+            }
+
+            html5QrcodeScanner.render(onScanSuccess);
+
+            btnStart.disabled = true;
+            btnStop.disabled = false;
+        }
+
+        function stopScanner() {
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear().then(() => {
+                    btnStart.disabled = false;
+                    btnStop.disabled = true;
+                }).catch(err => console.error("Erreur lors de l'arrêt du scanner", err));
+            }
+        }
+
+        function onScanSuccess(decodedText) {
+            html5QrcodeScanner.clear().then(() => {
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+
+                resultWrapper.style.display = 'block';
+                guestDetails.innerHTML = "<div style='text-align:center;'>Vérification en cours...</div>";
+                resultBox.className = "status-box";
+
+                // Extraction propre du code du ticket si le QR contient un lien complet
+                let ticketCode = decodedText.trim();
+                if (ticketCode.includes('/')) {
+                    ticketCode = ticketCode.split('/').pop();
+                }
+
+                // Appel à ton serveur en ligne
+                fetch(`${API_URL}/api/invites/verify/${ticketCode}`)
+                    .then(res => {
+                        if (!res.ok) throw new Error("Erreur réseau");
+                        return res.json();
+                    })
+                    .then(data => renderResult(data))
+                    .catch((err) => {
+                        console.error("Erreur API:", err);
+                        renderResult({ success: false, message: "❌ Impossible de contacter le serveur. Vérifiez votre connexion." });
+                    });
+            });
+        }
+
+        function renderResult(data) {
+            let resultDetailsHtml = "";
+
+            if (data.success) {
+                resultBox.classList.add('status-valid');
+                statusTitle.innerText = "✅ Ticket Valide";
+                resultDetailsHtml = `
+                    <div class="data-row"><span>Numéro:</span> <span class="data-val">${data.invite.numeroInvitation}</span></div>
+                    <div class="data-row"><span>Nom:</span> <span class="data-val">${data.invite.nom} ${data.invite.prenom}</span></div>
+                    <div class="data-row"><span>Statut:</span> <span class="data-val">${data.invite.statut}</span></div>
+                    <div class="data-row"><span>Établissement:</span> <span class="data-val">${data.invite.etablissement || '-'}</span></div>
+                `;
+            } else if (data.message && data.message.toLowerCase().includes("déjà")) {
+                resultBox.classList.add('status-already');
+                statusTitle.innerText = "⚠️ Attention !";
+                resultDetailsHtml = `
+                    <p style="font-weight:700; text-align:center; margin:0 0 10px;">${data.message}</p>
+                    ${data.invite ? `<div class="data-row"><span>Nom:</span> <span class="data-val">${data.invite.nom} ${data.invite.prenom}</span></div>` : ''}
+                `;
+            } else {
+                resultBox.classList.add('status-invalid');
+                statusTitle.innerText = "❌ Ticket Invalide";
+                resultDetailsHtml = `<p style="font-weight:700; text-align:center; margin:10px 0;">${data.message}</p>`;
+            }
+
+            guestDetails.innerHTML = resultDetailsHtml;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            startScanner();
+        });
+    </script>
+</body>
+</html>
